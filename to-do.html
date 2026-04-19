@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head> 
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern To-Do App</title>
+    <style>
+        /* CSS Variables for easy color management */
+        :root {
+            --primary: #4f46e5;
+            --danger: #ef4444;
+            --bg-gradient: linear-gradient(135deg, #6ee7b7 0%, #3b82f6 100%);
+            --glass-bg: rgba(255, 255, 255, 0.9);
+        }
+
+        body {
+            background: var(--bg-gradient);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* The main Card */
+        .todo-card {
+            width: 90%;
+            max-width: 500px;
+            min-height: 400px; /* Use min-height so it grows with tasks */
+            background: var(--glass-bg);
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px); /* Modern blur effect */
+        }
+
+        h2 { text-align: center; color: #1f2937; margin-bottom: 1rem; }
+
+        /* Input area layout */
+        .input-group {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 1.5rem;
+        }
+
+        input {
+            flex: 1; /* Takes up remaining space */
+            padding: 10px 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input:focus { border-color: var(--primary); }
+
+        button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.1s, opacity 0.2s;
+        }
+
+        button:active { transform: scale(0.95); }
+
+        #addBtn { background: var(--primary); color: white; }
+        #clrBtn { background: var(--danger); color: white; }
+
+        /* Stats Section */
+        .stats-bar {
+            display: flex;
+            justify-content: space-around;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+
+        /* The List Styling */
+        ul {
+            list-style: none;
+            padding: 0;
+            max-height: 250px;
+            overflow-y: auto; /* Adds scrollbar if list is too long */
+        }
+
+        li {
+            display: flex;
+            justify-content: space-between; /* Text on left, button on right */
+            align-items: center;
+            padding: 10px;
+            background: white;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            animation: fadeIn 0.3s ease;
+        }
+
+        /* Dark Mode Overrides */
+body.dark-mode {
+    background: #121212; /* Removes the gradient */
+}
+
+body.dark-mode .todo-card {
+    background: #1e1e1e;
+    color: white;
+}
+
+body.dark-mode h2 {
+    color: white;
+}
+
+body.dark-mode li {
+    background: #2d2d2d;
+    color: white;
+    border: 1px solid #444;
+}
+
+body.dark-mode input {
+    background: #2d2d2d;
+    color: white;
+    border-color: #444;
+}
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="todo-card">
+    <div style="display: flex;justify-content: right;cursor: pointer;">
+        <button id="theme-toggle" aria-label="Toggle dark mode">
+  <!-- Sun Icon (for light mode) -->
+  <svg class="sun-icon" xmlns="http://w3.org" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+  
+  <!-- Moon Icon (for dark mode) -->
+  <svg style="display: none;" class="moon-icon" xmlns="http://w3.org" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+</button>
+</div> 
+
+<div style="margin-top: -60px;">
+    <h2>To-Do App</h2>
+    
+    <div class="input-group">
+        <input type="text" placeholder="What needs to be done?" id="inputTask">
+        <button id="addBtn">Add</button>
+        <button id="clrBtn">Clear</button>
+    </div>
+
+    <div class="stats-bar">
+        <h4>Total: <span id="totalCnt">0</span></h4>
+        <h4>Done: <span id="cmpTask">0</span></h4> 
+        <h4>Pending: <span id="pndTask">0</span></h4>
+    </div>
+
+    <div class="search" >
+      <input style="width: 90%;" id="searchBar" type="text" placeholder="Search task">
+    </div>
+
+    <ul id="taskList">
+        <!-- Tasks will appear here -->
+    </ul>
+
+    <div>
+        <p id="noTaskFound" style="display: none;">No task found!</p>
+    </div>
+</div>
+</div>
+<script src="to-do.js"></script>
+</body>
+</html>
